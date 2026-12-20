@@ -90,21 +90,21 @@ Cada día además trae un enlace "Buscar más videos" con la búsqueda exacta en
 - Instalar PostgreSQL y crear la base de datos
 - `application.properties`, `@Entity`, `@Id`, `@GeneratedValue`, Lombok
 - Repository con `JpaRepository`
-- **Videos exactos:** [Instalar JDK 17 y JAVA_HOME](https://www.youtube.com/watch?v=Zi3nDD7KNEg), [Instalar IntelliJ IDEA](https://www.youtube.com/watch?v=QxRF-jMMvos), [Primer Hola Mundo en IntelliJ](https://www.youtube.com/watch?v=WB3K_7yBwa8)
+- **Videos:** playlist Spring Boot + PostgreSQL (JPA) · [Spring Boot desde cero: CRUD con JPA y validación](https://www.youtube.com/watch?v=FuOMo-btSk8) (usa MySQL, pero es igual cambiando la conexión) · [Buscar más videos](https://www.youtube.com/results?search_query=spring+boot+jpa+postgresql+espa%C3%B1ol)
 - **Material:** [S3-JPA](https://drive.google.com/file/d/1oq8bHt1zIw3I-AvvS_BnsqkeeLMg8ki2/view), [S3-TA1](https://drive.google.com/file/d/1w93BWuUmXim-GV1fUnfdOmFzcs59REGK/view), [demoVI_completa_miercoles](https://drive.google.com/file/d/1ur7AWuij4es0MKdDYG3oAM86ZrkymIvh/view)
 
 ### Día 11 · jue 31/12 · Capas, DTO, relaciones y Swagger
 - Paquetes entities / dtos / repositories / servicesinterfaces / servicesimplements / controllers
 - DTOs, `@ManyToOne`, `@Query`
 - Swagger (springdoc) y validaciones con `@Valid`
-- **Videos exactos:** [Instalar JDK 17 y JAVA_HOME](https://www.youtube.com/watch?v=Zi3nDD7KNEg), [Instalar IntelliJ IDEA](https://www.youtube.com/watch?v=QxRF-jMMvos), [Primer Hola Mundo en IntelliJ](https://www.youtube.com/watch?v=WB3K_7yBwa8)
+- **Videos:** [Buscar: capas y DTO](https://www.youtube.com/results?search_query=spring+boot+dto+service+repository+capas+espa%C3%B1ol) · [Buscar: Swagger](https://www.youtube.com/results?search_query=spring+boot+3+swagger+springdoc+espa%C3%B1ol)
 - **Material:** [S3-TA2](https://drive.google.com/file/d/1N9NpqpvwnJSuDSMr8rPhzN-fplidYfqb/view), [S4-TA1](https://drive.google.com/file/d/1tb_WWBzbII5pe8J3_Afrr5a0BEB4RoOi/view), [demoVI_09_09_26](https://drive.google.com/file/d/1eEc_83BGkwLUCX7vbbMgB8LNzpf9gjMl/view), [ActividadIndividualVI](https://drive.google.com/file/d/1_2MKEjUq39xSK9oePbBIgKt3vi9c02xD/view)
 
 ### Día 12 · vie 01/01 · Spring Security y JWT
 - Autenticación vs autorización, roles, BCrypt
 - Users y Roles, `SecurityFilterChain`, `UserDetailsService`
 - Login que genera JWT y filtro que lo valida
-- **Videos exactos:** [Instalar JDK 17 y JAVA_HOME](https://www.youtube.com/watch?v=Zi3nDD7KNEg), [Instalar IntelliJ IDEA](https://www.youtube.com/watch?v=QxRF-jMMvos), [Primer Hola Mundo en IntelliJ](https://www.youtube.com/watch?v=WB3K_7yBwa8)
+- **Videos:** [Spring Security 6 + JWT desde lo básico](https://www.youtube.com/watch?v=5MBYlYSczGg) · [Buscar más videos](https://www.youtube.com/results?search_query=spring+security+6+jwt+spring+boot+3+espa%C3%B1ol)
 - **Material:** [S4-SEC](https://drive.google.com/file/d/1BSqA0xmJdbYMqg0bXXn4sTzSCnQcyCgb/view), [S4-TA2](https://drive.google.com/file/d/1nt6C4nt5JOfyYtJw46DvCdCyiaiu3NoV/view), [S4-TA3](https://drive.google.com/file/d/1Wf8L6ZGOnIAa2ielxcmGz_iVgieGUJIa/view), [demoVI_seguridad.rar](https://drive.google.com/file/d/1dKTdHobRB2thO-2BEWU1ToFjUWzLFjNg/view)
 
 ### Día 13 · sáb 02/01 · EXAMEN 2: tipo PC1 (API REST con JPA)
@@ -118,7 +118,7 @@ Cada día además trae un enlace "Buscar más videos" con la búsqueda exacta en
 ### Día 15 · lun 04/01 · Roles con @PreAuthorize y simulacro de EP
 - `@EnableMethodSecurity` y `@PreAuthorize`
 - Simulacro completo con practicaEP o EP práctico A/B
-- **Videos exactos:** [Instalar JDK 17 y JAVA_HOME](https://www.youtube.com/watch?v=Zi3nDD7KNEg), [Instalar IntelliJ IDEA](https://www.youtube.com/watch?v=QxRF-jMMvos), [Primer Hola Mundo en IntelliJ](https://www.youtube.com/watch?v=WB3K_7yBwa8)
+- **Videos:** [Buscar: @PreAuthorize roles](https://www.youtube.com/results?search_query=spring+security+preauthorize+roles+espa%C3%B1ol)
 - **Material:** [demoVI_roles_aplicados](https://drive.google.com/file/d/1JSFFzvdqjjWTwIecneVpIf--ynOh3CAy/view), [EjerciciosIndividualesSeguridad](https://drive.google.com/file/d/17WSQNe9d1OE7RmgBt56EPX6pPNvNl2EK/view), [practicaEP](https://drive.google.com/file/d/1SEbFwuja-0Q9PEgP6V2rLWUfvP78u6QA/view), [EP práctico A](https://drive.google.com/file/d/1zCtkY1UMVO2CjKq6sYY2BXF3DHu2vsGl/view), [EP práctico B](https://drive.google.com/file/d/1W0bUXoqGgT6lwE9B6oTvXJConxEdQNk-/view), [Exámenes recopilados EP](https://drive.google.com/file/d/11KzZhngqSGFzUyd_KU88gXJiXMiKgSlT/view)
 
 ---
