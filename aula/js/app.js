@@ -1,0 +1,572 @@
+/* Aula Java y Spring Boot: logica de la aplicacion.
+   Todo se guarda en el navegador (localStorage). Para compartir el avance
+   se exporta un archivo JSON y el otro lo importa. */
+(function () {
+  "use strict";
+
+  const DATA = window.AULA_DATA;
+  const CFG = window.AULA_CONFIG || {};
+  const DIAS = DATA.dias;
+  const KEY = "aula-java-springboot-v2";
+  const META_HORAS = 3;
+  const P = ["B", "A"]; // orden de presentacion: Day, Rafael
+
+  /* ---------- Estado ---------- */
+  function estadoInicial() {
+    return {
+      version: 2,
+      config: { nombreA: "Rafael", nombreB: "Day", inicio: CFG.inicio || "2026-12-21", ts: 0 },
+      me: CFG.me || null,
+      extras: {},
+      A: { temas: {}, notas: {}, bitacora: {}, crono: {} },
+      B: { temas: {}, notas: {}, bitacora: {}, crono: {} },
+      run: null,
+    };
+  }
+  function cargar() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return estadoInicial();
+      const s = JSON.parse(raw), d = estadoInicial();
+      for (const p of ["A", "B"]) d[p] = Object.assign(d[p], s[p] || {});
+      d.config = Object.assign(d.config, s.config || {});
+      d.extras = s.extras || {};
+      d.me = s.me || d.me;
+      d.run = s.run || null;
+      return d;
+    } catch (e) { return estadoInicial(); }
+  }
+  let S = cargar();
+  const guardar = () => localStorage.setItem(KEY, JSON.stringify(S));
+  const ahora = () => Date.now();
+
+  /* ---------- Utilidades ---------- */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nombre = p => esc(p === "A" ? S.config.nombreA : S.config.nombreB);
+  const DSEM = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  function fecha(dia) { const d = new Date(S.config.inicio + "T00:00:00"); d.setDate(d.getDate() + dia - 1); return d; }
+  const fCorta = d => d.getDate() + " " + MES[d.getMonth()];
+  const fLarga = d => DSEM[d.getDay()] + " " + d.getDate() + " " + MES[d.getMonth()];
+  function diaHoy() {
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    return Math.floor((t - new Date(S.config.inicio + "T00:00:00")) / 86400000) + 1;
+  }
+  const diaActivo = () => Math.min(Math.max(diaHoy(), 1), DIAS.length);
+  const idTema = (dia, i) => "d" + dia + "-t" + i;
+  const hecho = (p, id) => !!(S[p].temas[id] && S[p].temas[id].v);
+  const temasDia = dia => DIAS[dia - 1].temas.map((_, i) => idTema(dia, i));
+  const TODOS = DIAS.flatMap((_, i) => temasDia(i + 1));
+  const pctDia = (p, dia) => { const ids = temasDia(dia); return ids.filter(id => hecho(p, id)).length / ids.length; };
+  const hechosTotal = p => TODOS.filter(id => hecho(p, id)).length;
+  const pct = x => Math.round(x * 100) + "%";
+  function esperado() {
+    const h = Math.min(diaHoy(), DIAS.length + 1);
+    let n = 0; for (let d = 1; d < h; d++) n += DIAS[d - 1].temas.length;
+    return Math.max(n, 0) / TODOS.length;
+  }
+  function evaluaciones() {
+    const ex = Object.values(S.extras).filter(e => !e.borrado);
+    return DATA.evaluaciones.concat(ex).sort((a, b) => a.dia - b.dia);
+  }
+  function nota(p, id) { const g = S[p].notas[id]; return g && g.nota !== "" && g.nota != null ? Number(g.nota) : null; }
+  function promedio(p) {
+    const ns = evaluaciones().map(e => nota(p, e.id)).filter(n => n != null && !isNaN(n));
+    return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : null;
+  }
+  const horas = p => Object.values(S[p].bitacora).reduce((a, l) => a + (Number(l.horas) || 0), 0);
+  const metaHoras = () => Math.max(Math.min(diaHoy() - 1, DIAS.length), 0) * META_HORAS;
+  const clsNota = n => n == null ? "" : n >= 13 ? "n-ok" : n >= 11 ? "n-warn" : "n-bad";
+  const puedeEditar = p => S.me === p;
+  const fmtH = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); };
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200); }
+
+  const ICON = {
+    conejo: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10V5.5C9 4.1 9.9 3 11 3s1.5 1.2 1.5 2.5V10"/><path d="M15 10V5.5C15 4.1 14.1 3 13 3"/><circle cx="12" cy="14.5" r="5.5"/><circle cx="10" cy="14" r=".6" fill="currentColor"/><circle cx="14" cy="14" r=".6" fill="currentColor"/><path d="M11.3 16c.4.4 1 .4 1.4 0"/></svg>',
+    terminal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>',
+    chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    izq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    der: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+    abrir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>',
+  };
+
+  /* ---------- Enlaces de recursos ---------- */
+  function urlVideoEmbed(v) {
+    if (v.tipo === "video") return "https://www.youtube-nocookie.com/embed/" + v.id + "?rel=0";
+    if (v.tipo === "playlist") return "https://www.youtube-nocookie.com/embed/videoseries?list=" + v.list + "&rel=0";
+    return null;
+  }
+  function urlVideoAbrir(v) {
+    if (v.tipo === "video") return "https://www.youtube.com/watch?v=" + v.id;
+    if (v.tipo === "playlist") return "https://www.youtube.com/playlist?list=" + v.list;
+    return "https://www.youtube.com/results?search_query=" + encodeURIComponent(v.q);
+  }
+  const previsualizable = m => ["pdf", "pptx", "docx", "txt"].includes(m.ext);
+  const urlDocEmbed = m => "https://drive.google.com/file/d/" + m.id + "/preview";
+  const urlDocAbrir = m => m.ext === "carpeta" ? "https://drive.google.com/drive/folders/" + m.id : "https://drive.google.com/file/d/" + m.id + "/view";
+
+  /* ---------- Cabecera ---------- */
+  function pintarCabecera(ruta) {
+    const tema = S.me === "B" ? "day" : "rafael";
+    document.documentElement.setAttribute("data-theme", tema);
+    $("#logo").innerHTML = tema === "day" ? ICON.conejo : ICON.terminal;
+    $$("#nav a").forEach(a => a.classList.toggle("on", a.dataset.route === ruta));
+    $$("#whoSwitch button").forEach(b => b.classList.toggle("on", b.dataset.who === S.me));
+    $("#whoSwitch").querySelector('[data-who="A"]').textContent = S.config.nombreA;
+    $("#whoSwitch").querySelector('[data-who="B"]').textContent = S.config.nombreB;
+  }
+
+  /* ---------- Vista: elegir persona ---------- */
+  function vistaElegir() {
+    return `<div class="card" style="max-width:640px;margin:40px auto">
+      <h2>¿Quién usa esta PC?</h2>
+      <p class="muted">Solo se pregunta una vez. Cada uno marca su propio avance y ve el del otro cuando importa su archivo.</p>
+      <div class="choice" style="margin-top:16px">
+        <button class="B" data-elegir="B"><span class="dot B"></span> <b>${nombre("B")}</b><div class="muted small">Tema pastel</div></button>
+        <button class="A" data-elegir="A"><span class="dot A"></span> <b>${nombre("A")}</b><div class="muted small">Tema azul acero</div></button>
+      </div></div>`;
+  }
+
+  /* ---------- Vista: panel ---------- */
+  function tarjetaPersona(p) {
+    const tp = hechosTotal(p) / TODOS.length, ex = esperado(), a = promedio(p), h = horas(p), dif = tp - ex;
+    let est = ["Al día", "ok"];
+    if (dif < -0.10) est = ["Atrasado", "bad"]; else if (dif < -0.02) est = ["Un poco atrasado", "warn"]; else if (dif > 0.05) est = ["Adelantado", "ok"];
+    const sig = DIAS.findIndex((_, i) => pctDia(p, i + 1) < 1) + 1;
+    return `<div class="card person-card ${p}">
+      <div class="row between"><h3><span class="dot ${p}"></span> ${nombre(p)}${p === "B" ? ' <span class="muted small">(Dayanara)</span>' : ""}</h3><span class="pill ${est[1]}">${est[0]}</span></div>
+      <div class="grid g3" style="margin-top:16px">
+        <div><div class="label muted">Avance total</div><div class="stat">${pct(tp)}</div></div>
+        <div><div class="label muted">Promedio</div><div class="stat ${clsNota(a)}">${a == null ? "–" : a.toFixed(1)}</div></div>
+        <div><div class="label muted">Horas</div><div class="stat">${(Math.round(h * 10) / 10)}<span class="muted" style="font-size:16px"> / ${metaHoras()} h</span></div></div>
+      </div>
+      <div class="bar ${p}" style="margin-top:16px"><i style="width:${pct(tp)}"></i></div>
+      <div class="muted small" style="margin-top:8px">${hechosTotal(p)} de ${TODOS.length} temas completados · Esperado a hoy: ${pct(ex)}${sig ? " · Siguiente: día " + sig : " · Plan completo"}</div>
+    </div>`;
+  }
+  function vistaPanel() {
+    const h = diaHoy();
+    let hoy = "";
+    if (h >= 1 && h <= DIAS.length) {
+      const d = DIAS[h - 1], v = d.videos[0];
+      hoy = `<div class="card hoy">
+        <div class="label kicker">HOY · DÍA ${h} DE ${DIAS.length} · SEMANA ${d.semana}</div>
+        <div class="row between" style="margin-top:6px"><h2>${esc(d.titulo)}</h2>${d.eval ? `<span class="pill eval">${esc(d.eval)}</span>` : ""}</div>
+        <p class="muted" style="margin:6px 0 0">Meta diaria: ${META_HORAS} h${v ? " · Video: " + esc(v.titulo) : ""}</p>
+        <div class="row" style="margin-top:14px">
+          ${P.map(p => `<span class="pill"><span class="dot ${p}"></span>${nombre(p)}: ${temasDia(h).filter(id => hecho(p, id)).length}/${d.temas.length}</span>`).join("")}
+          <a class="btn pri" href="#/clase/${h}">Ir a la clase de hoy</a>
+        </div></div>`;
+    } else if (h < 1) {
+      hoy = `<div class="card hoy"><div class="label kicker">AÚN NO EMPIEZA</div><h2 style="margin-top:6px">El plan empieza el ${fLarga(fecha(1))}</h2>
+        <p class="muted">Faltan ${1 - h} día(s). Puedes revisar la primera clase desde ya.</p><a class="btn pri" href="#/clase/1">Ver la clase del día 1</a></div>`;
+    } else {
+      hoy = `<div class="card hoy"><div class="label kicker">PLAN TERMINADO</div><h2 style="margin-top:6px">Terminaron los 15 días</h2><p class="muted">Revisen las notas y los temas débiles en la bitácora.</p></div>`;
+    }
+    const barras = DIAS.map((d, i) => `<div class="col ${d.eval ? "eval" : ""}" title="Día ${i + 1}: ${nombre("B")} ${pct(pctDia("B", i + 1))} · ${nombre("A")} ${pct(pctDia("A", i + 1))}">
+      <i class="B" style="height:${pctDia("B", i + 1) * 100}%"></i><i class="A" style="height:${pctDia("A", i + 1) * 100}%"></i></div>`).join("");
+    const eje = DIAS.map((d, i) => `<div class="${d.eval ? "eval" : ""}">${i + 1}</div>`).join("");
+    const filas = evaluaciones().map(e => `<tr><td>Día ${e.dia} · ${esc(e.nombre)}<div class="muted small">${esc(e.tipo)} · ${fLarga(fecha(e.dia))}</div></td>
+      ${P.map(p => { const n = nota(p, e.id); return `<td class="grade ${clsNota(n)}">${n == null ? "–" : n}</td>`; }).join("")}</tr>`).join("");
+    return `${hoy}
+      <div class="grid g2">${P.map(tarjetaPersona).join("")}</div>
+      <div class="card">
+        <div class="row between"><div><h3>Avance de los 15 días</h3><div class="muted small">Comparativa diaria por persona. Las columnas sombreadas son días de evaluación.</div></div>
+        <div class="row small">${P.map(p => `<span class="row" style="gap:6px"><span class="dot ${p}"></span>${nombre(p)}</span>`).join("")}</div></div>
+        <div class="chart">${barras}</div><div class="chart-x">${eje}</div>
+      </div>
+      <div class="card">
+        <h3>Resumen de notas</h3><div class="muted small">Escala de 0 a 20. Aprobado desde 13, en riesgo 11 a 12, desaprobado menos de 11.</div>
+        <table class="t" style="margin-top:12px"><tr><th>Evaluación</th>${P.map(p => `<th class="ink${p}">${nombre(p)}</th>`).join("")}</tr>${filas}</table>
+      </div>`;
+  }
+
+  /* ---------- Casillas de temas ---------- */
+  function tablaTemas(dia, agrupar) {
+    const d = DIAS[dia - 1], ids = temasDia(dia);
+    const NB = { v: "Bloque 1 · Video (1 h)", p: "Bloque 2 · Práctica (1 h 30 min)", e: "Bloque 3 · Ejercicios (30 min)" };
+    let ultimo = null, html = "";
+    d.temas.forEach((t, i) => {
+      if (agrupar && t.bloque !== ultimo) { html += `<tr><td colspan="3" class="blk">${NB[t.bloque]}</td></tr>`; ultimo = t.bloque; }
+      html += `<tr><td>${esc(t.titulo)}${t.detalle ? `<span class="detail">${esc(t.detalle)}</span>` : ""}</td>
+        ${P.map(p => `<td class="ck"><input type="checkbox" class="ckbox ${p}" data-tema="${ids[i]}" data-p="${p}" ${hecho(p, ids[i]) ? "checked" : ""} ${puedeEditar(p) ? "" : "disabled"} title="${puedeEditar(p) ? "Marcar" : "Lo marca " + nombre(p) + " en su PC"}" aria-label="${esc(t.titulo)}, ${nombre(p)}"></td>`).join("")}</tr>`;
+    });
+    return `<table class="tasks"><tr><th>Tema</th>${P.map(p => `<th class="ck ink${p}">${nombre(p)}</th>`).join("")}</tr>${html}</table>`;
+  }
+
+  /* ---------- Vista: plan ---------- */
+  let abiertos = null;
+  function vistaPlan() {
+    const h = diaHoy();
+    if (!abiertos) abiertos = new Set([diaActivo()]);
+    let html = "", semana = 0;
+    DIAS.forEach((d, i) => {
+      const dia = i + 1;
+      if (d.semana !== semana) {
+        semana = d.semana;
+        html += `<h3 class="week-title">${semana === 1 ? "Semana 1 · Java básico" : "Semana 2 · POO a Spring Security"}</h3>`;
+      }
+      const abierto = abiertos.has(dia);
+      const evNotas = d.eval ? evaluaciones().filter(e => e.dia === dia).map(e => P.map(p => { const n = nota(p, e.id); return n == null ? "" : nombre(p) + " " + n; }).filter(Boolean).join(" · ")).filter(Boolean).join(" · ") : "";
+      html += `<div class="day-card ${d.eval ? "eval" : ""} ${dia === h ? "today" : ""} ${abierto ? "open" : ""}" id="dia-${dia}">
+        <div class="day-head" data-toggle="${dia}">
+          <div class="row" style="gap:14px;flex-wrap:nowrap">
+            <div class="day-num">${dia}</div>
+            <div><h4>${esc(d.titulo)}</h4>
+              <div class="day-meta small"><span class="muted">${dia === h ? "Hoy · " : ""}${fLarga(fecha(dia))}</span>
+              ${d.eval ? `<span class="pill eval">${esc(d.eval)}</span>` : ""}
+              ${P.every(p => pctDia(p, dia) === 1) ? '<span class="pill ok">Listo</span>' : ""}
+              ${evNotas ? `<span class="muted">${evNotas}</span>` : ""}</div></div>
+          </div>
+          <div class="row" style="flex-wrap:nowrap;gap:12px">
+            <div class="day-progress">${P.map(p => `<div class="row"><span class="dot ${p}"></span><div class="bar ${p}"><i style="width:${pct(pctDia(p, dia))}"></i></div><span class="num" style="width:36px;text-align:right">${pct(pctDia(p, dia))}</span></div>`).join("")}</div>
+            ${ICON.chev}
+          </div>
+        </div>
+        <div class="day-body ${abierto ? "" : "hidden"}">
+          <p class="muted" style="margin:14px 0 0">${esc(d.resumen)}</p>
+          ${tablaTemas(dia, false)}
+          <div class="row between" style="margin-top:14px">
+            <span class="muted small">${d.videos.filter(v => v.tipo !== "buscar").length} video(s) · ${d.material.length} material(es) de la profesora · Meta: ${META_HORAS} h</span>
+            <a class="btn pri" href="#/clase/${dia}">Abrir clase</a>
+          </div>
+        </div>
+      </div>`;
+    });
+    return `<div class="page-head"><div><h1>Plan de 15 días</h1><p class="muted">Semana 1: Java básico · Semana 2: POO a Spring Security · ${fCorta(fecha(1))} al ${fCorta(fecha(DIAS.length))}</p></div>
+      <div class="row"><button class="btn" data-accion="abrirTodos">Abrir todos</button><button class="btn" data-accion="cerrarTodos">Cerrar todos</button></div></div>${html}`;
+  }
+
+  /* ---------- Vista: clase del dia ---------- */
+  const sel = {}; // dia -> {v: indice video, m: indice material}
+  function cronoMs(p, dia) {
+    let ms = (S[p].crono[dia] && S[p].crono[dia].ms) || 0;
+    if (S.run && S.run.p === p && S.run.dia === dia) ms += ahora() - S.run.inicio;
+    return ms;
+  }
+  const fmtCrono = ms => { const s = Math.floor(ms / 1000); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, "0")).join(":"); };
+  function bloquesCrono(ms) {
+    const min = ms / 60000, lim = [60, 90, 30];
+    let resto = min;
+    return lim.map(l => { const v = Math.max(Math.min(resto, l), 0); resto -= l; return v / l; });
+  }
+  function vistaClase(dia) {
+    if (!(dia >= 1 && dia <= DIAS.length)) dia = diaActivo();
+    const d = DIAS[dia - 1], h = diaHoy();
+    sel[dia] = sel[dia] || { v: 0, m: d.material.findIndex(previsualizable) };
+    const embeds = d.videos.filter(v => v.tipo !== "buscar");
+    const vSel = embeds[sel[dia].v] || embeds[0];
+    const mSel = d.material[sel[dia].m];
+    const me = S.me;
+    const ms = me ? cronoMs(me, dia) : 0, corriendo = S.run && S.run.p === me && S.run.dia === dia;
+    const blq = bloquesCrono(ms);
+    const animo = me === "B" && pctDia("B", dia) === 1 ? `<span class="pill ok">Día ${dia} listo</span>` : me === "B" && pctDia("B", dia) >= 0.5 ? '<span class="pill">Buen ritmo hoy</span>' : "";
+
+    return `<div class="clase-nav">
+        <a class="btn" href="#/clase/${Math.max(dia - 1, 1)}" ${dia === 1 ? 'style="visibility:hidden"' : ""}>${ICON.izq} Día ${dia - 1}</a>
+        <div class="row"><span class="pill ${dia === h ? "today" : ""}">${dia === h ? "Hoy · " : ""}Día ${dia} de ${DIAS.length}</span><span class="pill">Semana ${d.semana}</span>${d.eval ? `<span class="pill eval">${esc(d.eval)}</span>` : ""}${animo}<span class="pill">Meta: ${META_HORAS} h</span></div>
+        <a class="btn" href="#/clase/${Math.min(dia + 1, DIAS.length)}" ${dia === DIAS.length ? 'style="visibility:hidden"' : ""}>Día ${dia + 1} ${ICON.der}</a>
+      </div>
+      <div class="page-head"><div><h1>${esc(d.titulo)}</h1><p class="muted">${fLarga(fecha(dia))} · ${esc(d.resumen)}</p></div>
+        <div class="row">${P.map(p => `<div class="card tight" style="margin:0;min-width:150px"><div class="row" style="gap:6px"><span class="dot ${p}"></span><b class="label">${nombre(p)}</b><span class="num" style="margin-left:auto">${pct(pctDia(p, dia))}</span></div>
+          <div class="bar ${p}" style="margin-top:8px;height:6px"><i style="width:${pct(pctDia(p, dia))}"></i></div>
+          <div class="muted small" style="margin-top:4px">${temasDia(dia).filter(id => hecho(p, id)).length} de ${d.temas.length} temas</div></div>`).join("")}</div>
+      </div>
+
+      <div class="clase-grid">
+        <div>
+          <div class="card">
+            <div class="row between"><h3>Video de la clase</h3>${vSel ? `<a class="btn" href="${urlVideoAbrir(vSel)}" target="_blank" rel="noopener">${ICON.abrir} Abrir en YouTube</a>` : ""}</div>
+            <div class="frame" style="margin-top:12px">${vSel ? `<iframe src="${urlVideoEmbed(vSel)}" title="${esc(vSel.titulo)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : '<div class="empty">Hoy no hay video: es día de evaluación.</div>'}</div>
+            <div class="res-list">
+              ${embeds.map((v, i) => `<button class="res ${i === sel[dia].v ? "on" : ""}" data-video="${i}" data-dia="${dia}"><span>${esc(v.titulo)}</span><span class="ext">${v.tipo === "playlist" ? "lista" : "video"}</span></button>`).join("")}
+              ${d.videos.filter(v => v.tipo === "buscar").map(v => `<a class="res" href="${urlVideoAbrir(v)}" target="_blank" rel="noopener"><span>${esc(v.titulo)}</span><span class="ext">YouTube</span></a>`).join("")}
+            </div>
+            <p class="muted small" style="margin-bottom:0">Si el video no carga dentro del aula, usa "Abrir en YouTube". Para que se vea aquí, abre el aula con iniciar-aula.bat (no con doble clic al index.html).</p>
+          </div>
+
+          <div class="card">
+            <h3>Ruta de aprendizaje de hoy</h3>
+            <div class="muted small">Marca cada tema cuando lo termines. Solo puedes marcar tu columna; la del otro llega cuando importas su avance.</div>
+            ${tablaTemas(dia, true)}
+          </div>
+
+          ${d.codigo ? `<div class="card"><h3>Código de ejemplo</h3>
+            <div class="code"><div class="code-head"><span>${esc(d.codigo.archivo)}</span><button data-copiar="${dia}">Copiar código</button></div><pre><code>${esc(d.codigo.texto)}</code></pre></div></div>` : ""}
+
+          <div class="card">
+            <div class="row between"><h3>Ejercicios (30 min)</h3><span class="pill">${d.retos.length} reto(s)</span></div>
+            <ol class="retos">${d.retos.map(r => `<li><span>${esc(r)}</span></li>`).join("")}</ol>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="row between"><h3>Material de la profesora</h3>${mSel ? `<a class="btn" href="${urlDocAbrir(mSel)}" target="_blank" rel="noopener">${ICON.abrir} Abrir en Drive</a>` : ""}</div>
+            <div class="frame doc" style="margin-top:12px">${mSel && previsualizable(mSel) ? `<iframe src="${urlDocEmbed(mSel)}" title="${esc(mSel.titulo)}" allow="autoplay"></iframe>` : '<div class="empty">Elige un PDF o PPT de la lista para verlo aquí.</div>'}</div>
+            <div class="res-list">
+              ${d.material.map((m, i) => previsualizable(m)
+                ? `<button class="res ${i === sel[dia].m ? "on" : ""}" data-mat="${i}" data-dia="${dia}"><span>${esc(m.titulo)}</span><span class="ext">${esc(m.ext)}</span></button>`
+                : `<a class="res" href="${urlDocAbrir(m)}" target="_blank" rel="noopener"><span>${esc(m.titulo)}</span><span class="ext">${m.ext === "carpeta" ? "carpeta" : esc(m.ext) + " · descargar"}</span></a>`).join("")}
+            </div>
+            <p class="muted small" style="margin-bottom:0">Para ver el material dentro del aula, abre sesión en Google con la cuenta que tiene acceso a la carpeta de la profesora. Los .zip y .rar son proyectos: se descargan y se abren en IntelliJ.</p>
+          </div>
+
+          <div class="card">
+            <h3>Cronómetro de estudio</h3>
+            ${me ? `<div class="muted small">${nombre(me)} · día ${dia}</div>
+            <div class="timer" id="crono" data-dia="${dia}">${fmtCrono(ms)}</div>
+            <div class="timer-blocks" title="Video 1 h · Práctica 1 h 30 min · Ejercicios 30 min">${blq.map(x => `<div><i style="width:${Math.round(x * 100)}%"></i></div>`).join("")}</div>
+            <div class="row small muted" style="justify-content:space-between;margin-top:4px"><span>Video 1 h</span><span>Práctica 1 h 30 min</span><span>Ejercicios 30 min</span></div>
+            <div class="row" style="margin-top:14px">
+              <button class="btn pri" data-crono="${corriendo ? "pausa" : "inicio"}" data-dia="${dia}">${corriendo ? "Pausar" : "Iniciar"}</button>
+              <button class="btn" data-crono="bitacora" data-dia="${dia}">Pasar a la bitácora</button>
+              <button class="btn danger" data-crono="reiniciar" data-dia="${dia}">Reiniciar</button>
+            </div>` : `<p class="muted">Elige quién usa esta PC para usar el cronómetro.</p>`}
+          </div>
+
+          <div class="card">
+            <h3>Bitácora del día</h3>
+            ${P.map(p => { const l = S[p].bitacora[dia]; return `<div class="log-item"><div class="row" style="gap:6px"><span class="dot ${p}"></span><b class="label">${nombre(p)}</b><span class="muted small">${l && l.horas ? fmtH(l.horas) : "sin registro"}</span></div>${l && l.texto ? `<div class="small">${esc(l.texto)}</div>` : ""}</div>`; }).join("")}
+            <a class="btn" href="#/bitacora/${dia}" style="margin-top:10px">Registrar horas en la bitácora</a>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- Vista: examenes ---------- */
+  function vistaExamenes() {
+    const tarjetas = evaluaciones().map(e => {
+      const extra = !!S.extras[e.id];
+      const pendiente = P.every(p => nota(p, e.id) == null);
+      return `<div class="card eval-card">
+        <div class="row between"><div><div class="label" style="color:#6E4FC4">DÍA ${e.dia} · ${esc(e.tipo).toUpperCase()}</div><h3 style="margin-top:4px">${esc(e.nombre)}</h3>
+          <div class="muted small">${pendiente ? "Pendiente · " : ""}${fLarga(fecha(e.dia))}</div></div>
+          ${extra ? `<button class="btn danger" data-borrar-ev="${e.id}">Quitar</button>` : ""}</div>
+        <div class="grid g2" style="margin-top:16px;gap:16px">
+          ${P.map(p => { const g = S[p].notas[e.id] || {}, ed = puedeEditar(p), n = nota(p, e.id);
+            return `<div class="eval-person"><div class="row between"><span class="row" style="gap:6px"><span class="dot ${p}"></span><b class="label">${nombre(p)}</b></span><span class="grade ${clsNota(n)}">${n == null ? "–" : n}</span></div>
+              <label class="f">Nota (0 a 20)</label><input type="number" min="0" max="20" step="0.5" value="${esc(g.nota == null ? "" : g.nota)}" data-nota="${e.id}" data-p="${p}" data-campo="nota" ${ed ? "" : "disabled"}>
+              <label class="f">Errores y comentarios</label><textarea data-nota="${e.id}" data-p="${p}" data-campo="comentario" ${ed ? "" : "disabled"} placeholder="${ed ? "Qué te faltó o en qué te equivocaste" : "Lo completa " + nombre(p)}">${esc(g.comentario || "")}</textarea></div>`; }).join("")}
+        </div></div>`;
+    }).join("");
+    return `<div class="page-head"><div><h1>Exámenes y trabajos</h1><p class="muted">Notas de 0 a 20 · Aprobado desde 13, en riesgo 11 a 12, desaprobado menos de 11. Se guarda al salir del campo.</p></div></div>
+      ${tarjetas}
+      <div class="card"><h3>Agregar evaluación extra</h3>
+        <div class="grid" style="grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:end">
+          <div><label class="f">Nombre</label><input type="text" id="evNombre" placeholder="Ej. Quiz de JPA"></div>
+          <div><label class="f">Tipo</label><select id="evTipo"><option>Examen</option><option>Trabajo</option><option>Quiz</option><option>Práctica</option></select></div>
+          <div><label class="f">Día (1 a 15)</label><input type="number" id="evDia" min="1" max="15" value="${diaActivo()}"></div>
+          <button class="btn pri" data-accion="agregarEv">Agregar</button>
+        </div></div>`;
+  }
+
+  /* ---------- Vista: bitacora ---------- */
+  function vistaBitacora(diaSel) {
+    const me = S.me, dia = diaSel >= 1 && diaSel <= DIAS.length ? diaSel : diaActivo();
+    const l = (me && S[me].bitacora[dia]) || {};
+    const opciones = DIAS.map((d, i) => `<option value="${i + 1}" ${i + 1 === dia ? "selected" : ""}>Día ${i + 1} · ${fCorta(fecha(i + 1))} · ${esc(d.titulo)}</option>`).join("");
+    const historial = p => {
+      const ent = Object.entries(S[p].bitacora).filter(([, x]) => x.horas || x.texto || x.dudas).sort((a, b) => b[0] - a[0]);
+      if (!ent.length) return '<p class="muted small">Sin registros todavía.</p>';
+      return ent.map(([d, x]) => `<div class="log-item"><div class="row between"><b class="label">Día ${d} · ${fCorta(fecha(Number(d)))}</b>
+        <span class="pill ${(Number(x.horas) || 0) < META_HORAS ? "warn" : "ok"}">${fmtH(Number(x.horas) || 0)}${(Number(x.horas) || 0) < META_HORAS ? " (menos de 3 h)" : ""}</span></div>
+        ${x.texto ? `<div class="small" style="margin-top:4px">${esc(x.texto)}</div>` : ""}${x.dudas ? `<div class="small muted" style="margin-top:4px">Duda: ${esc(x.dudas)}</div>` : ""}</div>`).join("");
+    };
+    return `<div class="page-head"><div><h1>Bitácora diaria</h1><p class="muted">Registra tus horas (meta: 3 h), lo que aprendiste y las dudas para repasar juntos.</p></div></div>
+      <div class="card">${me ? `<div class="row between"><h3>Registro de ${nombre(me)}</h3><span class="pill">Meta: ${META_HORAS} h</span></div>
+        <div class="grid" style="grid-template-columns:2fr 1fr;gap:12px">
+          <div><label class="f">Día</label><select id="bDia">${opciones}</select></div>
+          <div><label class="f">Horas estudiadas</label><input type="number" id="bHoras" min="0" max="24" step="0.25" value="${esc(l.horas == null ? "" : l.horas)}"></div>
+        </div>
+        <label class="f">¿Qué aprendiste hoy?</label><textarea id="bTexto">${esc(l.texto || "")}</textarea>
+        <label class="f">Dudas para repasar juntos</label><textarea id="bDudas">${esc(l.dudas || "")}</textarea>
+        <div class="row" style="margin-top:14px"><button class="btn pri" data-accion="guardarBitacora">Guardar en la bitácora</button><span class="muted small">Si ese día ya tiene registro, se reemplaza.</span></div>`
+        : `<p class="muted">Elige quién usa esta PC para registrar tu bitácora.</p>`}</div>
+      <div class="grid g2">${P.map(p => `<div class="card"><h3><span class="dot ${p}"></span> ${nombre(p)}</h3>${historial(p)}</div>`).join("")}</div>`;
+  }
+
+  /* ---------- Vista: configuracion ---------- */
+  function vistaConfig() {
+    return `<div class="page-head"><div><h1>Configuración</h1><p class="muted">Quién usa esta PC, la fecha de inicio y cómo compartir el avance.</p></div></div>
+      <div class="card"><h3>¿Quién usa esta PC?</h3>
+        <div class="choice" style="margin-top:12px">
+          <button class="B ${S.me === "B" ? "on" : ""}" data-elegir="B"><span class="dot B"></span> <b>${nombre("B")} (Dayanara)</b><div class="muted small">Tema pastel${S.me === "B" ? " activo" : ""}</div></button>
+          <button class="A ${S.me === "A" ? "on" : ""}" data-elegir="A"><span class="dot A"></span> <b>${nombre("A")}</b><div class="muted small">Tema azul acero${S.me === "A" ? " activo" : ""}</div></button>
+        </div></div>
+      <div class="card"><h3>Datos del plan</h3>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+          <div><label class="f">Persona A</label><input type="text" id="cA" value="${esc(S.config.nombreA)}"></div>
+          <div><label class="f">Persona B</label><input type="text" id="cB" value="${esc(S.config.nombreB)}"></div>
+          <div><label class="f">Fecha del día 1</label><input type="date" id="cInicio" value="${esc(S.config.inicio)}"></div>
+        </div>
+        <div class="row" style="margin-top:14px"><button class="btn pri" data-accion="guardarConfig">Guardar</button><span class="muted small">El plan asume que el día 1 es lunes, así los días 6, 7, 13 y 14 caen sábado y domingo.</span></div></div>
+      <div class="card"><h3>Compartir el avance</h3>
+        <ol class="small" style="padding-left:18px">
+          <li>Al terminar el día pulsa <b>Exportar avance</b>. Se descarga un archivo .json.</li>
+          <li>Envíaselo al otro por WhatsApp o Drive, o súbelo a tu rama del repositorio.</li>
+          <li>El otro pulsa <b>Importar avance</b> y elige el archivo. Se combinan los datos y de cada tema, nota o registro queda el cambio más reciente. Nada se borra.</li>
+        </ol>
+        <div class="row"><button class="btn pri" data-accion="exportar">Exportar avance (.json)</button><button class="btn" data-accion="importar">Importar avance</button></div></div>
+      <div class="card"><h3>Reiniciar datos locales</h3><p class="muted small">Borra los temas marcados, notas y bitácora de esta PC. Exporta antes si quieres conservarlos.</p>
+        <button class="btn danger" data-accion="borrarTodo">Borrar todo</button></div>`;
+  }
+
+  /* ---------- Exportar e importar ---------- */
+  function exportar() {
+    const copia = JSON.parse(JSON.stringify(S));
+    delete copia.run;
+    copia.exportado = new Date().toISOString();
+    copia.exportadoPor = S.me;
+    const blob = new Blob([JSON.stringify(copia, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    const quien = (S.me === "B" ? S.config.nombreB : S.config.nombreA).toLowerCase().replace(/[^a-z0-9]+/gi, "-");
+    const hoy = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = "avance-" + quien + "-" + hoy.getFullYear() + "-" + String(hoy.getMonth() + 1).padStart(2, "0") + "-" + String(hoy.getDate()).padStart(2, "0") + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("Avance exportado");
+  }
+  function combinar(mio, suyo) {
+    const out = Object.assign({}, mio);
+    for (const [k, v] of Object.entries(suyo || {})) {
+      if (!v || typeof v !== "object") continue;
+      if (!out[k] || (Number(v.ts) || 0) > (Number(out[k].ts) || 0)) out[k] = v;
+    }
+    return out;
+  }
+  function importar(texto) {
+    let o;
+    try { o = JSON.parse(texto); } catch (e) { toast("El archivo no es un JSON válido"); return; }
+    if (!o || !o.A || !o.B) { toast("El archivo no parece un avance del aula"); return; }
+    for (const p of ["A", "B"]) for (const f of ["temas", "notas", "bitacora", "crono"]) S[p][f] = combinar(S[p][f], o[p][f]);
+    S.extras = combinar(S.extras, o.extras);
+    if (o.config && (Number(o.config.ts) || 0) > (Number(S.config.ts) || 0)) S.config = Object.assign({}, S.config, o.config);
+    guardar(); render(); toast("Avance importado y combinado");
+  }
+
+  /* ---------- Router ---------- */
+  function ruta() {
+    const partes = (location.hash || "#/panel").replace(/^#\/?/, "").split("/");
+    return { r: partes[0] || "panel", n: parseInt(partes[1], 10) };
+  }
+  function render() {
+    const { r, n } = ruta();
+    pintarCabecera(r);
+    const app = $("#app");
+    if (!S.me) { app.innerHTML = vistaElegir(); return; }
+    if (r === "plan") app.innerHTML = vistaPlan();
+    else if (r === "clase") app.innerHTML = vistaClase(n);
+    else if (r === "examenes") app.innerHTML = vistaExamenes();
+    else if (r === "bitacora") app.innerHTML = vistaBitacora(n);
+    else if (r === "configuracion") app.innerHTML = vistaConfig();
+    else app.innerHTML = vistaPanel();
+  }
+  window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+
+  /* ---------- Eventos ---------- */
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button, [data-toggle], [data-who]");
+    if (!t) return;
+    if (t.dataset.who) { S.me = t.dataset.who; guardar(); render(); return; }
+    if (t.dataset.elegir) { S.me = t.dataset.elegir; guardar(); render(); toast("Listo, esta PC es de " + (S.me === "A" ? S.config.nombreA : S.config.nombreB)); return; }
+    if (t.dataset.toggle) {
+      const dia = Number(t.dataset.toggle);
+      abiertos.has(dia) ? abiertos.delete(dia) : abiertos.add(dia);
+      const card = $("#dia-" + dia); card.classList.toggle("open"); $(".day-body", card).classList.toggle("hidden");
+      return;
+    }
+    if (t.dataset.video) { sel[t.dataset.dia].v = Number(t.dataset.video); render(); return; }
+    if (t.dataset.mat) { sel[t.dataset.dia].m = Number(t.dataset.mat); render(); return; }
+    if (t.dataset.copiar) {
+      const txt = DIAS[Number(t.dataset.copiar) - 1].codigo.texto;
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Código copiado"), () => toast("Selecciona el código y cópialo con Ctrl + C"));
+      return;
+    }
+    if (t.dataset.crono) { accionCrono(t.dataset.crono, Number(t.dataset.dia)); return; }
+    if (t.dataset.borrarEv) { const ev = S.extras[t.dataset.borrarEv]; if (ev) { ev.borrado = true; ev.ts = ahora(); } guardar(); render(); return; }
+    if (t.id === "btnExport") { exportar(); return; }
+    switch (t.dataset.accion) {
+      case "abrirTodos": abiertos = new Set(DIAS.map((_, i) => i + 1)); render(); break;
+      case "cerrarTodos": abiertos = new Set(); render(); break;
+      case "exportar": exportar(); break;
+      case "importar": $("#fileIn").click(); break;
+      case "agregarEv": {
+        const nom = $("#evNombre").value.trim(), dia = Math.min(Math.max(parseInt($("#evDia").value, 10) || 1, 1), DIAS.length);
+        if (!nom) { toast("Escribe un nombre"); break; }
+        const id = "x" + ahora().toString(36);
+        S.extras[id] = { id, dia, nombre: nom, tipo: $("#evTipo").value, ts: ahora() };
+        guardar(); render(); toast("Evaluación agregada"); break;
+      }
+      case "guardarBitacora": {
+        const dia = $("#bDia").value;
+        S[S.me].bitacora[dia] = { horas: Number($("#bHoras").value) || 0, texto: $("#bTexto").value.trim(), dudas: $("#bDudas").value.trim(), ts: ahora() };
+        guardar(); location.hash = "#/bitacora/" + dia; render(); toast("Bitácora guardada"); break;
+      }
+      case "guardarConfig":
+        S.config = Object.assign({}, S.config, { nombreA: $("#cA").value.trim() || "Rafael", nombreB: $("#cB").value.trim() || "Day", inicio: $("#cInicio").value || S.config.inicio, ts: ahora() });
+        guardar(); render(); toast("Configuración guardada"); break;
+      case "borrarTodo":
+        if (confirm("Se borrará todo el avance guardado en esta PC. ¿Continuar?")) {
+          const me = S.me; localStorage.removeItem(KEY); S = estadoInicial(); S.me = me; guardar(); render(); toast("Datos borrados");
+        }
+        break;
+    }
+  });
+
+  document.addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.tema) {
+      if (!puedeEditar(t.dataset.p)) { t.checked = !t.checked; return; }
+      S[t.dataset.p].temas[t.dataset.tema] = { v: t.checked, ts: ahora() };
+      guardar();
+      const dia = Number(t.dataset.tema.split("-")[0].slice(1));
+      if (t.checked && pctDia(S.me, dia) === 1) toast(S.me === "B" ? "Día " + dia + " listo" : "Día " + dia + " completado");
+      const y = window.scrollY; render(); window.scrollTo(0, y);
+      return;
+    }
+    if (t.dataset.nota) {
+      const p = t.dataset.p; if (!puedeEditar(p)) return;
+      let val = t.value;
+      if (t.dataset.campo === "nota" && val !== "") val = Math.min(Math.max(Number(val), 0), 20);
+      S[p].notas[t.dataset.nota] = Object.assign({}, S[p].notas[t.dataset.nota], { [t.dataset.campo]: val, ts: ahora() });
+      guardar(); const y = window.scrollY; render(); window.scrollTo(0, y); toast("Guardado");
+      return;
+    }
+    if (t.id === "bDia") { location.hash = "#/bitacora/" + t.value; return; }
+    if (t.id === "fileIn" && t.files[0]) { const r = new FileReader(); r.onload = () => importar(r.result); r.readAsText(t.files[0]); t.value = ""; }
+  });
+
+  /* ---------- Cronometro ---------- */
+  function accionCrono(acc, dia) {
+    const p = S.me; if (!p) return;
+    const c = S[p].crono[dia] || { ms: 0 };
+    const detener = () => { if (S.run && S.run.p === p) { const r = S.run; const cr = S[p].crono[r.dia] || { ms: 0 }; cr.ms += ahora() - r.inicio; cr.ts = ahora(); S[p].crono[r.dia] = cr; S.run = null; } };
+    if (acc === "inicio") { detener(); S.run = { p, dia, inicio: ahora() }; }
+    if (acc === "pausa") detener();
+    if (acc === "reiniciar") { if (S.run && S.run.p === p && S.run.dia === dia) S.run = null; S[p].crono[dia] = { ms: 0, ts: ahora() }; }
+    if (acc === "bitacora") {
+      if (S.run && S.run.p === p && S.run.dia === dia) detener();
+      const ms = (S[p].crono[dia] || c).ms || 0;
+      if (ms < 60000) { toast("El cronómetro tiene menos de 1 minuto"); return; }
+      const hs = Math.round(ms / 3600000 * 4) / 4;
+      const l = S[p].bitacora[dia] || {};
+      S[p].bitacora[dia] = Object.assign({}, l, { horas: (Number(l.horas) || 0) + hs, ts: ahora() });
+      S[p].crono[dia] = { ms: 0, ts: ahora() };
+      toast(fmtH(hs) + " sumadas a la bitácora del día " + dia);
+    }
+    guardar(); const y = window.scrollY; render(); window.scrollTo(0, y);
+  }
+  setInterval(() => {
+    const el = $("#crono");
+    if (!el || !S.run || S.run.p !== S.me || S.run.dia !== Number(el.dataset.dia)) return;
+    const ms = cronoMs(S.me, S.run.dia);
+    el.textContent = fmtCrono(ms);
+    $$(".timer-blocks i").forEach((i, k) => { i.style.width = Math.round(bloquesCrono(ms)[k] * 100) + "%"; });
+  }, 1000);
+
+  render();
+})();

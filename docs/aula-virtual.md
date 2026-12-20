@@ -72,8 +72,8 @@ Inspirado en el estilo de NewJeans: Y2K suave, celestes y rosados claros, aire f
 | Texto | azul marino suave | `#2E3A59` |
 | Evaluaciones | lila más fuerte | `#9C7FE0` |
 
-- Detalles: un conejito simple dibujado con líneas en la cabecera (genérico, no el logo del grupo), estrellitas pequeñas cuando completa un día, etiquetas tipo "sticker" para los días de examen.
-- Mensajes cortos de ánimo al completar un día ("Día 3 listo ✿").
+- Detalles: un conejito simple dibujado con líneas en la cabecera (genérico, no el logo del grupo) y etiquetas tipo píldora para los días de examen.
+- Mensajes cortos de ánimo al completar un día ("Día 3 listo"), sin emojis.
 - Barras de progreso con un degradado suave de celeste a rosado.
 
 ### Tema de Rafael (propuesta, por confirmar)

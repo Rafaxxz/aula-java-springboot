@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="rafael">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aula Java y Spring Boot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Commissioner:wght@400;500;600&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-in">
+      <a class="brand" href="#/panel" style="text-decoration:none;color:inherit">
+        <div class="logo" id="logo" aria-hidden="true"></div>
+        <div><b>Aula Spring 15d</b><span>Java y Spring Boot</span></div>
+      </a>
+      <nav class="nav" id="nav" aria-label="Navegación principal">
+        <a href="#/panel" data-route="panel">Panel</a>
+        <a href="#/plan" data-route="plan">Plan de 15 días</a>
+        <a href="#/clase" data-route="clase">Clase del día</a>
+        <a href="#/examenes" data-route="examenes">Exámenes y trabajos</a>
+        <a href="#/bitacora" data-route="bitacora">Bitácora</a>
+        <a href="#/configuracion" data-route="configuracion">Configuración</a>
+      </nav>
+      <div class="header-right">
+        <div class="who-switch" id="whoSwitch" title="Quién usa esta PC">
+          <button data-who="B">Day</button>
+          <button data-who="A">Rafael</button>
+        </div>
+        <button class="btn" id="btnExport">Exportar avance</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="fileIn" accept=".json,application/json" class="hidden">
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
