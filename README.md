@@ -8,11 +8,14 @@ Aula virtual local para que Rafael y Day (Dayanara) sigan su plan de 15 días: d
 2. Doble clic en **`iniciar-aula.bat`**.
 3. Se abre el navegador en `http://localhost:5500`. No cierres la ventana negra mientras uses el aula.
 
-No hay que instalar nada: el servidor es un script de PowerShell que ya viene con Windows.
+## Dónde se guarda el avance
 
-En Mac o Linux: dentro de la carpeta `aula` ejecuta `python3 -m http.server 5500` y abre `http://localhost:5500`.
+- **Con Java 17 instalado** (desde el día 1), el aula corre con un servidor en Java (`servidor/Servidor.java`) y guarda todo en **SQLite**, en el archivo `datos/aula.db`. Cada tema marcado, nota, práctica o registro de bitácora se guarda al instante, y también al cerrar la pestaña. Si se apaga el servidor o la PC, el avance ya está en la base de datos.
+- **Sin Java**, el aula se abre igual con un servidor de PowerShell y guarda en el navegador.
+- En la cabecera del aula se ve el estado: "Guardado en SQLite", "Guardando..." o "Guardado en este navegador".
+- `datos/aula.db` no se sube al repositorio: cada PC tiene la suya. Para respaldarla, copia ese archivo.
 
-Si abres `aula/index.html` con doble clic también funciona, pero los videos de YouTube pueden no cargar dentro del aula. En ese caso usa el botón "Abrir en YouTube".
+En Mac o Linux: `./iniciar-aula.sh` (necesita Java 17).
 
 ## Qué tiene
 
@@ -48,6 +51,7 @@ Los cambios al aula se hacen en `main` y luego se pasan a las dos ramas. La úni
 | Carpeta | Qué hay |
 |---|---|
 | `aula/` | El aula virtual (HTML, CSS y JavaScript, sin dependencias) |
+| `servidor/` | Servidor local en Java con SQLite (`Servidor.java` y el driver `sqlite-jdbc`) |
 | `docs/plan-15-dias.md` | Plan día por día con videos y material de la profesora |
 | `docs/aula-virtual.md` | Especificación del aula |
 | `disenos/` | Diseños de Stitch y el design system |
