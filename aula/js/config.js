@@ -3,6 +3,6 @@
    rafael: me = "A"   -> abre con el tema de Rafael.
    day:    me = "B"   -> abre con el tema de Day. */
 window.AULA_CONFIG = {
-  me: null,
+  me: "B",
   inicio: "2026-12-21",
 };
