@@ -299,8 +299,10 @@
             <p class="muted small" style="margin-bottom:0">Si el video no carga dentro del aula, usa "Abrir en YouTube". Para que se vea aquí, abre el aula con iniciar-aula.bat (no con doble clic al index.html).</p>
           </div>
 
-          ${d.lectura.length ? `<div class="card lectura"><div class="row between"><h3>Lectura del día</h3><span class="pill">${d.lectura.length} secciones · ${Math.max(Math.round(d.lectura.reduce((a, x) => a + x.parrafos.join(" ").split(/\s+/).length, 0) / 120), 2)} min de lectura</span></div>
-            ${d.lectura.map(x => `<h4>${esc(x.titulo)}</h4>${x.parrafos.map(pa => `<p>${inline(pa)}</p>`).join("")}`).join("")}</div>` : ""}
+          ${d.lectura.length ? `<div class="card lectura"><div class="row between"><h3>Lectura del día</h3><span class="pill">${d.lectura.length} secciones · ${Math.max(Math.round(d.lectura.reduce((a, x) => a + (x.parrafos.join(" ") + (x.ejemplos || []).map(e => e.codigo).join(" ")).split(/\s+/).length, 0) / 120), 2)} min de lectura</span></div>
+            ${d.lectura.map(x => `<h4>${esc(x.titulo)}</h4>${x.parrafos.map(pa => `<p>${inline(pa)}</p>`).join("")}${(x.ejemplos || []).map(ej => `<div class="ejemplo">
+              <div class="code"><div class="code-head"><span>${esc(ej.titulo)}</span><button data-copiar-txt="${esc(ej.codigo)}">Copiar</button></div><pre><code>${esc(ej.codigo)}</code></pre>
+              ${ej.salida ? `<div class="salida"><div class="salida-head">Salida en consola</div><pre>${esc(ej.salida)}</pre></div>` : ""}</div></div>`).join("")}${x.nota ? `<p class="nota-lectura">${inline(x.nota)}</p>` : ""}`).join("")}</div>` : ""}
 
           <div class="card">
             <h3>Ruta de aprendizaje de hoy</h3>
@@ -552,8 +554,8 @@
     if (t.dataset.video) { sel[t.dataset.dia].v = Number(t.dataset.video); const y = window.scrollY; render(); if (t.dataset.scroll) { const c = $("#cardVideo"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); } else window.scrollTo(0, y); return; }
     if (t.dataset.practica) { accionPractica(t.dataset.practica, Number(t.dataset.dia)); return; }
     if (t.dataset.mat) { sel[t.dataset.dia].m = Number(t.dataset.mat); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
-    if (t.dataset.copiar) {
-      const txt = DIAS[Number(t.dataset.copiar) - 1].codigo.texto;
+    if (t.dataset.copiar || t.dataset.copiarTxt != null) {
+      const txt = t.dataset.copiarTxt != null ? t.dataset.copiarTxt : DIAS[Number(t.dataset.copiar) - 1].codigo.texto;
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Código copiado"), () => toast("Selecciona el código y cópialo con Ctrl + C"));
       return;
     }
