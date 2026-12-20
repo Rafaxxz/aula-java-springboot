@@ -316,3 +316,11 @@ code.ic { font-family: var(--font-code); font-size: 13px; background: var(--soft
 .pq-exp { margin-top: 8px; color: var(--muted); }
 .pq.bien .pq-exp { color: #2F8A5B; }
 .pq.mal .pq-exp { color: #B94A4A; }
+
+/* Ejemplos dentro de la lectura */
+.ejemplo { margin: 10px 0 16px; }
+.ejemplo .code { margin-top: 0; }
+.salida { background: #F1F4F9; border-top: 1px solid #3A4256; color: #1D2330; }
+.salida-head { font-family: var(--font-title); font-weight: 700; font-size: 11px; color: var(--muted); padding: 8px 14px 0; text-transform: uppercase; letter-spacing: .4px; }
+.salida pre { margin: 0; padding: 6px 14px 12px; font-family: var(--font-code); font-size: 13px; line-height: 20px; white-space: pre-wrap; }
+.nota-lectura { border-left: 3px solid var(--accent); padding: 6px 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 0 8px 8px 0; font-size: 14px; }
