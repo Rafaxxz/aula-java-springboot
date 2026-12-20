@@ -293,3 +293,26 @@ input:disabled, textarea:disabled { background: var(--soft); color: var(--muted)
   .chart, .chart-x { gap: 3px; }
   .day-progress { min-width: 110px; }
 }
+
+/* Lectura */
+.lectura h4 { margin: 18px 0 6px; }
+.lectura p { margin: 0 0 10px; font-size: 15px; line-height: 1.65; }
+code.ic { font-family: var(--font-code); font-size: 13px; background: var(--soft); border-radius: 4px; padding: 1px 5px; }
+.mini {
+  border: 1px solid var(--line); background: var(--card); color: var(--primary-ink); border-radius: 999px;
+  padding: 1px 9px; font-family: var(--font-title); font-weight: 700; font-size: 11px; cursor: pointer; margin-left: 6px; vertical-align: 1px;
+}
+.mini:hover { border-color: var(--primary); }
+
+/* Practica */
+.pq { border-top: 1px solid var(--line); padding: 14px 0; }
+.pq-q { font-weight: 600; margin-bottom: 8px; }
+.pq-ops { display: grid; gap: 6px; }
+.pq-op { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: var(--r); padding: 8px 12px; cursor: pointer; }
+.pq-op:hover { border-color: var(--primary); }
+.pq-op input { accent-color: var(--primary); margin: 0; }
+.pq-op.ok { border-color: var(--pass); background: rgba(95, 185, 138, .10); }
+.pq-op.ko { border-color: var(--fail); background: rgba(229, 115, 115, .10); }
+.pq-exp { margin-top: 8px; color: var(--muted); }
+.pq.bien .pq-exp { color: #2F8A5B; }
+.pq.mal .pq-exp { color: #B94A4A; }

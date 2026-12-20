@@ -3,6 +3,7 @@
 Para Rafael y Day (Dayanara). Basado en el material de la profesora (Arquitectura de Aplicaciones Web, 1ASI0705, Unidades 1 y 2) en la [carpeta de Drive](https://drive.google.com/drive/folders/1zYYyMaa3hUxSRxkYUSBcfH-LGuNdDWR8), más videos de YouTube en español.
 
 **Cómo está armado:**
+- Cada día de clase tiene **lectura**, **videos por tema** y una **práctica de 5 preguntas** que se califica sola de 0 a 20. El promedio de las prácticas de la semana es la **nota semanal**.
 - **3 horas diarias**, repartidas así: 1 h de video, 1 h 30 min de práctica en IntelliJ y 30 min de ejercicios o repaso.
 - **Semana 1 (días 1 a 7): solo Java básico**, sin POO pesada ni Spring, para que la entrada sea suave para los dos.
 - **Semana 2 (días 8 a 15):** POO, Spring Boot, base de datos y Spring Security. Es la parte más intensa.
@@ -27,7 +28,7 @@ Cada día además trae un enlace "Buscar más videos" con la búsqueda exacta en
 - Instalar IntelliJ IDEA (licencia gratis con correo UPC)
 - Crear el primer proyecto y ejecutar HolaMundo
 - Qué es una variable; imprimir con `System.out.println`
-- **Videos:** [Instalar IntelliJ IDEA + JDK 17 en Windows](https://www.youtube.com/watch?v=QxRF-jMMvos) · primeros videos del curso Java para principiantes · [Buscar más videos](https://www.youtube.com/results?search_query=java+desde+cero+hola+mundo+intellij)
+- **Videos exactos:** [Instalar JDK 17 y JAVA_HOME](https://www.youtube.com/watch?v=Zi3nDD7KNEg), [Instalar IntelliJ IDEA](https://www.youtube.com/watch?v=QxRF-jMMvos), [Primer Hola Mundo en IntelliJ](https://www.youtube.com/watch?v=WB3K_7yBwa8)
 - **Material de la profesora:** [Manual de instalación v2](https://drive.google.com/file/d/1Gjcf4MIWR6MpY9LI7zLbyyCpd7G1DMhW/view), [Lista de software](https://drive.google.com/file/d/1I0UqOQqaniREt0MwmlfX7mDtz-8JYrdA/view), [S1-TA ejercicio 1](https://drive.google.com/file/d/1SMTC0g5-lf9NiQMlkHipuMk03iFuUu6p/view)
 
 ### Día 2 · mar 22/12 · Variables, tipos y operadores
@@ -35,27 +36,27 @@ Cada día además trae un enlace "Buscar más videos" con la búsqueda exacta en
 - Operadores aritméticos, de comparación y lógicos
 - Leer datos del teclado con `Scanner`
 - Ejercicios: calculadora simple, convertir soles a dólares, área de figuras
-- **Videos:** curso Java para principiantes (variables, operadores, Scanner) · [Buscar más videos](https://www.youtube.com/results?search_query=java+variables+tipos+de+datos+scanner+espa%C3%B1ol)
+- **Videos exactos:** [Tipos de datos y variables](https://www.youtube.com/watch?v=ZJEHc8oQw_0), [Operadores](https://www.youtube.com/watch?v=fMw1vvk_EyI), [Scanner](https://www.youtube.com/watch?v=qjfUNeDwTrU)
 - **Material:** [Links de ejemplos Java](https://drive.google.com/file/d/1b-jl-lMcwR-ZDXHMmOCFKMQFAlsPLQzW/view)
 
 ### Día 3 · mié 23/12 · Condicionales
 - `if`, `else if`, `else`
 - `switch`
 - Ejercicios: mayor de tres números, nota aprobada o desaprobada, menú de opciones
-- **Videos:** curso Java para principiantes (condicionales) · [Buscar más videos](https://www.youtube.com/results?search_query=java+if+else+switch+espa%C3%B1ol+principiantes)
+- **Videos exactos:** [if, else y else if](https://www.youtube.com/watch?v=0PJyBc2BcjQ), [switch-case](https://www.youtube.com/watch?v=ZcXajnnsm3I), [Comparar String con equals](https://www.youtube.com/watch?v=WSQvaPHsm64)
 
 ### Día 4 · jue 24/12 · Bucles
 - `for`, `while`, `do-while`
 - `break` y `continue`
 - Ejercicios: tabla de multiplicar, suma de 1 a N, adivinar un número, menú que se repite
-- **Videos:** curso Java para principiantes (bucles) · [Buscar más videos](https://www.youtube.com/results?search_query=java+bucles+for+while+do+while+espa%C3%B1ol)
+- **Videos exactos:** [for, while y do-while](https://www.youtube.com/watch?v=gZq4_4wcPIs), [while, do-while, break y continue](https://www.youtube.com/watch?v=vYjMMJTVgic)
 
 ### Día 5 · vie 25/12 · Arreglos, métodos y String
 - Arreglos: crear, llenar y recorrer
 - Métodos con parámetros y `return`
 - Métodos útiles de `String` (`length`, `equals`, `toUpperCase`, `substring`)
 - Repaso general de la semana para el examen
-- **Videos:** curso Java para principiantes (arreglos y métodos) · [Buscar más videos](https://www.youtube.com/results?search_query=java+arreglos+y+metodos+espa%C3%B1ol+principiantes)
+- **Videos exactos:** [Arreglos](https://www.youtube.com/watch?v=KZwMRL2q6O8), [Métodos con retorno y parámetros](https://www.youtube.com/watch?v=8jLYX-5e_cU), [Operaciones con String](https://www.youtube.com/watch?v=OhFvZXuGeII)
 - **Material:** [Libros](https://drive.google.com/file/d/16aAQY6N9hL6vxD7FcG1t51B9lmPE71v-/view)
 
 ### Día 6 · sáb 26/12 · EXAMEN 1: Java básico
@@ -89,21 +90,21 @@ Cada día además trae un enlace "Buscar más videos" con la búsqueda exacta en
 - Instalar PostgreSQL y crear la base de datos
 - `application.properties`, `@Entity`, `@Id`, `@GeneratedValue`, Lombok
 - Repository con `JpaRepository`
-- **Videos:** playlist Spring Boot + PostgreSQL (JPA) · [Spring Boot desde cero: CRUD con JPA y validación](https://www.youtube.com/watch?v=FuOMo-btSk8) (usa MySQL, pero es igual cambiando la conexión) · [Buscar más videos](https://www.youtube.com/results?search_query=spring+boot+jpa+postgresql+espa%C3%B1ol)
+- **Videos exactos:** [Instalar JDK 17 y JAVA_HOME](https://www.youtube.com/watch?v=Zi3nDD7KNEg), [Instalar IntelliJ IDEA](https://www.youtube.com/watch?v=QxRF-jMMvos), [Primer Hola Mundo en IntelliJ](https://www.youtube.com/watch?v=WB3K_7yBwa8)
 - **Material:** [S3-JPA](https://drive.google.com/file/d/1oq8bHt1zIw3I-AvvS_BnsqkeeLMg8ki2/view), [S3-TA1](https://drive.google.com/file/d/1w93BWuUmXim-GV1fUnfdOmFzcs59REGK/view), [demoVI_completa_miercoles](https://drive.google.com/file/d/1ur7AWuij4es0MKdDYG3oAM86ZrkymIvh/view)
 
 ### Día 11 · jue 31/12 · Capas, DTO, relaciones y Swagger
 - Paquetes entities / dtos / repositories / servicesinterfaces / servicesimplements / controllers
 - DTOs, `@ManyToOne`, `@Query`
 - Swagger (springdoc) y validaciones con `@Valid`
-- **Videos:** [Buscar: capas y DTO](https://www.youtube.com/results?search_query=spring+boot+dto+service+repository+capas+espa%C3%B1ol) · [Buscar: Swagger](https://www.youtube.com/results?search_query=spring+boot+3+swagger+springdoc+espa%C3%B1ol)
+- **Videos exactos:** [Instalar JDK 17 y JAVA_HOME](https://www.youtube.com/watch?v=Zi3nDD7KNEg), [Instalar IntelliJ IDEA](https://www.youtube.com/watch?v=QxRF-jMMvos), [Primer Hola Mundo en IntelliJ](https://www.youtube.com/watch?v=WB3K_7yBwa8)
 - **Material:** [S3-TA2](https://drive.google.com/file/d/1N9NpqpvwnJSuDSMr8rPhzN-fplidYfqb/view), [S4-TA1](https://drive.google.com/file/d/1tb_WWBzbII5pe8J3_Afrr5a0BEB4RoOi/view), [demoVI_09_09_26](https://drive.google.com/file/d/1eEc_83BGkwLUCX7vbbMgB8LNzpf9gjMl/view), [ActividadIndividualVI](https://drive.google.com/file/d/1_2MKEjUq39xSK9oePbBIgKt3vi9c02xD/view)
 
 ### Día 12 · vie 01/01 · Spring Security y JWT
 - Autenticación vs autorización, roles, BCrypt
 - Users y Roles, `SecurityFilterChain`, `UserDetailsService`
 - Login que genera JWT y filtro que lo valida
-- **Videos:** [Spring Security 6 + JWT desde lo básico](https://www.youtube.com/watch?v=5MBYlYSczGg) · [Buscar más videos](https://www.youtube.com/results?search_query=spring+security+6+jwt+spring+boot+3+espa%C3%B1ol)
+- **Videos exactos:** [Instalar JDK 17 y JAVA_HOME](https://www.youtube.com/watch?v=Zi3nDD7KNEg), [Instalar IntelliJ IDEA](https://www.youtube.com/watch?v=QxRF-jMMvos), [Primer Hola Mundo en IntelliJ](https://www.youtube.com/watch?v=WB3K_7yBwa8)
 - **Material:** [S4-SEC](https://drive.google.com/file/d/1BSqA0xmJdbYMqg0bXXn4sTzSCnQcyCgb/view), [S4-TA2](https://drive.google.com/file/d/1nt6C4nt5JOfyYtJw46DvCdCyiaiu3NoV/view), [S4-TA3](https://drive.google.com/file/d/1Wf8L6ZGOnIAa2ielxcmGz_iVgieGUJIa/view), [demoVI_seguridad.rar](https://drive.google.com/file/d/1dKTdHobRB2thO-2BEWU1ToFjUWzLFjNg/view)
 
 ### Día 13 · sáb 02/01 · EXAMEN 2: tipo PC1 (API REST con JPA)
@@ -117,7 +118,7 @@ Cada día además trae un enlace "Buscar más videos" con la búsqueda exacta en
 ### Día 15 · lun 04/01 · Roles con @PreAuthorize y simulacro de EP
 - `@EnableMethodSecurity` y `@PreAuthorize`
 - Simulacro completo con practicaEP o EP práctico A/B
-- **Videos:** [Buscar: @PreAuthorize roles](https://www.youtube.com/results?search_query=spring+security+preauthorize+roles+espa%C3%B1ol)
+- **Videos exactos:** [Instalar JDK 17 y JAVA_HOME](https://www.youtube.com/watch?v=Zi3nDD7KNEg), [Instalar IntelliJ IDEA](https://www.youtube.com/watch?v=QxRF-jMMvos), [Primer Hola Mundo en IntelliJ](https://www.youtube.com/watch?v=WB3K_7yBwa8)
 - **Material:** [demoVI_roles_aplicados](https://drive.google.com/file/d/1JSFFzvdqjjWTwIecneVpIf--ynOh3CAy/view), [EjerciciosIndividualesSeguridad](https://drive.google.com/file/d/17WSQNe9d1OE7RmgBt56EPX6pPNvNl2EK/view), [practicaEP](https://drive.google.com/file/d/1SEbFwuja-0Q9PEgP6V2rLWUfvP78u6QA/view), [EP práctico A](https://drive.google.com/file/d/1zCtkY1UMVO2CjKq6sYY2BXF3DHu2vsGl/view), [EP práctico B](https://drive.google.com/file/d/1W0bUXoqGgT6lwE9B6oTvXJConxEdQNk-/view), [Exámenes recopilados EP](https://drive.google.com/file/d/11KzZhngqSGFzUyd_KU88gXJiXMiKgSlT/view)
 
 ---

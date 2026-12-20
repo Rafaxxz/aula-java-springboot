@@ -20,8 +20,8 @@ Si abres `aula/index.html` con doble clic también funciona, pero los videos de 
 |---|---|
 | Panel | Avance, promedio, horas y estado de los dos frente al plan, gráfico de los 15 días y resumen de notas |
 | Plan de 15 días | Los 15 días con sus temas y una casilla por persona |
-| Clase del día | Video de YouTube y PPT/PDF de la profesora dentro del aula, temas por bloque, código de ejemplo, ejercicios y cronómetro de 3 h |
-| Exámenes y trabajos | Notas de 0 a 20 y errores de cada evaluación |
+| Clase del día | Video de YouTube por tema y PPT/PDF de la profesora dentro del aula, lectura del día, temas por bloque, código de ejemplo, ejercicios, práctica calificada y cronómetro de 3 h |
+| Exámenes y trabajos | Nota semanal (promedio de prácticas), notas de 0 a 20 y errores de cada evaluación |
 | Bitácora | Horas, qué aprendió cada uno y dudas para repasar juntos |
 | Configuración | Quién usa la PC, fecha de inicio, exportar e importar avance |
 

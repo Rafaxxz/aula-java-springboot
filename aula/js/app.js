@@ -7,6 +7,8 @@
   const DATA = window.AULA_DATA;
   const CFG = window.AULA_CONFIG || {};
   const DIAS = DATA.dias;
+  const CONT = window.AULA_CONTENIDO || {};
+  DIAS.forEach((d, i) => { const c = CONT[i + 1] || {}; d.lectura = c.lectura || []; d.practica = c.practica || []; });
   const KEY = "aula-java-springboot-v2";
   const META_HORAS = 3;
   const P = ["B", "A"]; // orden de presentacion: Day, Rafael
@@ -18,8 +20,8 @@
       config: { nombreA: "Rafael", nombreB: "Day", inicio: CFG.inicio || "2026-12-21", ts: 0 },
       me: CFG.me || null,
       extras: {},
-      A: { temas: {}, notas: {}, bitacora: {}, crono: {} },
-      B: { temas: {}, notas: {}, bitacora: {}, crono: {} },
+      A: { temas: {}, notas: {}, bitacora: {}, crono: {}, practicas: {} },
+      B: { temas: {}, notas: {}, bitacora: {}, crono: {}, practicas: {} },
       run: null,
     };
   }
@@ -76,6 +78,13 @@
     const ns = evaluaciones().map(e => nota(p, e.id)).filter(n => n != null && !isNaN(n));
     return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : null;
   }
+  const notaPractica = (p, dia) => { const x = S[p].practicas[dia]; return x && x.nota != null ? x.nota : null; };
+  const diasPractica = semana => DIAS.map((d, i) => i + 1).filter(n => DIAS[n - 1].semana === semana && DIAS[n - 1].practica.length);
+  function notaSemanal(p, semana) {
+    const ns = diasPractica(semana).map(n => notaPractica(p, n)).filter(n => n != null);
+    return { prom: ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : null, hechas: ns.length, total: diasPractica(semana).length };
+  }
+  const inline = txt => esc(txt).replace(/`([^`]+)`/g, "<code class=\"ic\">$1</code>");
   const horas = p => Object.values(S[p].bitacora).reduce((a, l) => a + (Number(l.horas) || 0), 0);
   const metaHoras = () => Math.max(Math.min(diaHoy() - 1, DIAS.length), 0) * META_HORAS;
   const clsNota = n => n == null ? "" : n >= 13 ? "n-ok" : n >= 11 ? "n-warn" : "n-bad";
@@ -142,7 +151,8 @@
         <div><div class="label muted">Promedio</div><div class="stat ${clsNota(a)}">${a == null ? "–" : a.toFixed(1)}</div></div>
         <div><div class="label muted">Horas</div><div class="stat">${(Math.round(h * 10) / 10)}<span class="muted" style="font-size:16px"> / ${metaHoras()} h</span></div></div>
       </div>
-      <div class="bar ${p}" style="margin-top:16px"><i style="width:${pct(tp)}"></i></div>
+      <div class="row" style="margin-top:14px;gap:8px">${[1, 2].map(s => { const w = notaSemanal(p, s); return `<span class="pill">Nota semanal S${s}: <b class="${clsNota(w.prom)}">${w.prom == null ? "–" : w.prom.toFixed(1)}</b> <span class="muted">(${w.hechas}/${w.total} prácticas)</span></span>`; }).join("")}</div>
+      <div class="bar ${p}" style="margin-top:14px"><i style="width:${pct(tp)}"></i></div>
       <div class="muted small" style="margin-top:8px">${hechosTotal(p)} de ${TODOS.length} temas completados · Esperado a hoy: ${pct(ex)}${sig ? " · Siguiente: día " + sig : " · Plan completo"}</div>
     </div>`;
   }
@@ -190,7 +200,8 @@
     let ultimo = null, html = "";
     d.temas.forEach((t, i) => {
       if (agrupar && t.bloque !== ultimo) { html += `<tr><td colspan="3" class="blk">${NB[t.bloque]}</td></tr>`; ultimo = t.bloque; }
-      html += `<tr><td>${esc(t.titulo)}${t.detalle ? `<span class="detail">${esc(t.detalle)}</span>` : ""}</td>
+      const vbtn = agrupar && t.vid != null && d.videos[t.vid] ? ` <button class="mini" data-video="${t.vid}" data-dia="${dia}" data-scroll="1">Ver video</button>` : "";
+      html += `<tr><td>${esc(t.titulo)}${vbtn}${t.detalle ? `<span class="detail">${esc(t.detalle)}</span>` : ""}</td>
         ${P.map(p => `<td class="ck"><input type="checkbox" class="ckbox ${p}" data-tema="${ids[i]}" data-p="${p}" ${hecho(p, ids[i]) ? "checked" : ""} ${puedeEditar(p) ? "" : "disabled"} title="${puedeEditar(p) ? "Marcar" : "Lo marca " + nombre(p) + " en su PC"}" aria-label="${esc(t.titulo)}, ${nombre(p)}"></td>`).join("")}</tr>`;
     });
     return `<table class="tasks"><tr><th>Tema</th>${P.map(p => `<th class="ck ink${p}">${nombre(p)}</th>`).join("")}</tr>${html}</table>`;
@@ -218,7 +229,8 @@
               <div class="day-meta small"><span class="muted">${dia === h ? "Hoy · " : ""}${fLarga(fecha(dia))}</span>
               ${d.eval ? `<span class="pill eval">${esc(d.eval)}</span>` : ""}
               ${P.every(p => pctDia(p, dia) === 1) ? '<span class="pill ok">Listo</span>' : ""}
-              ${evNotas ? `<span class="muted">${evNotas}</span>` : ""}</div></div>
+              ${evNotas ? `<span class="muted">${evNotas}</span>` : ""}
+              ${d.practica.length ? `<span class="muted">Práctica: ${P.map(p => nombre(p) + " " + (notaPractica(p, dia) == null ? "–" : notaPractica(p, dia))).join(" · ")}</span>` : ""}</div></div>
           </div>
           <div class="row" style="flex-wrap:nowrap;gap:12px">
             <div class="day-progress">${P.map(p => `<div class="row"><span class="dot ${p}"></span><div class="bar ${p}"><i style="width:${pct(pctDia(p, dia))}"></i></div><span class="num" style="width:36px;text-align:right">${pct(pctDia(p, dia))}</span></div>`).join("")}</div>
@@ -277,7 +289,7 @@
 
       <div class="clase-grid">
         <div>
-          <div class="card">
+          <div class="card" id="cardVideo">
             <div class="row between"><h3>Video de la clase</h3>${vSel ? `<a class="btn" href="${urlVideoAbrir(vSel)}" target="_blank" rel="noopener">${ICON.abrir} Abrir en YouTube</a>` : ""}</div>
             <div class="frame" style="margin-top:12px">${vSel ? `<iframe src="${urlVideoEmbed(vSel)}" title="${esc(vSel.titulo)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : '<div class="empty">Hoy no hay video: es día de evaluación.</div>'}</div>
             <div class="res-list">
@@ -286,6 +298,9 @@
             </div>
             <p class="muted small" style="margin-bottom:0">Si el video no carga dentro del aula, usa "Abrir en YouTube". Para que se vea aquí, abre el aula con iniciar-aula.bat (no con doble clic al index.html).</p>
           </div>
+
+          ${d.lectura.length ? `<div class="card lectura"><div class="row between"><h3>Lectura del día</h3><span class="pill">${d.lectura.length} secciones · ${Math.max(Math.round(d.lectura.reduce((a, x) => a + x.parrafos.join(" ").split(/\s+/).length, 0) / 120), 2)} min de lectura</span></div>
+            ${d.lectura.map(x => `<h4>${esc(x.titulo)}</h4>${x.parrafos.map(pa => `<p>${inline(pa)}</p>`).join("")}`).join("")}</div>` : ""}
 
           <div class="card">
             <h3>Ruta de aprendizaje de hoy</h3>
@@ -300,6 +315,7 @@
             <div class="row between"><h3>Ejercicios (30 min)</h3><span class="pill">${d.retos.length} reto(s)</span></div>
             <ol class="retos">${d.retos.map(r => `<li><span>${esc(r)}</span></li>`).join("")}</ol>
           </div>
+          ${vistaPractica(dia)}
         </div>
 
         <div>
@@ -336,6 +352,56 @@
       </div>`;
   }
 
+  /* ---------- Practica del dia ---------- */
+  const reintento = {}; // dia -> {resp: [], enviado: bool} solo en memoria
+  const borrador = {};  // dia -> respuestas marcadas antes de enviar
+  function vistaPractica(dia) {
+    const d = DIAS[dia - 1], qs = d.practica;
+    if (!qs.length) return "";
+    const me = S.me, oficial = S[me].practicas[dia];
+    const modo = reintento[dia] || null;
+    const resp = modo ? modo.resp : oficial ? oficial.resp : (borrador[dia] || []);
+    const enviado = modo ? modo.enviado : !!oficial;
+    const otro = P.find(p => p !== me);
+    const nOtro = notaPractica(otro, dia);
+    const correctas = enviado ? qs.filter((q, i) => resp[i] === q.ok).length : 0;
+    const notaIntento = Math.round(correctas / qs.length * 20 * 10) / 10;
+    return `<div class="card practica" id="practica-${dia}">
+      <div class="row between"><div><h3>Práctica del día</h3><div class="muted small">${qs.length} preguntas · se califica sola de 0 a 20 · cuenta para la nota semanal. Vale el primer intento.</div></div>
+        <div class="row">${P.map(p => { const n = notaPractica(p, dia); return `<span class="pill"><span class="dot ${p}"></span>${nombre(p)}: <b class="${clsNota(n)}">${n == null ? "–" : n}</b></span>`; }).join("")}</div></div>
+      ${qs.map((q, i) => `<div class="pq ${enviado ? (resp[i] === q.ok ? "bien" : "mal") : ""}">
+        <div class="pq-q"><span class="num">${i + 1}.</span> ${inline(q.q)}</div>
+        <div class="pq-ops">${q.ops.map((o, j) => `<label class="pq-op ${enviado && j === q.ok ? "ok" : ""} ${enviado && resp[i] === j && j !== q.ok ? "ko" : ""}">
+          <input type="radio" name="pq-${dia}-${i}" value="${j}" data-pq="${dia}" data-i="${i}" ${resp[i] === j ? "checked" : ""} ${enviado ? "disabled" : ""}> <span>${inline(o)}</span></label>`).join("")}</div>
+        ${enviado ? `<div class="pq-exp small">${resp[i] === q.ok ? "Correcto." : "Incorrecto."} ${inline(q.exp)}</div>` : ""}
+      </div>`).join("")}
+      <div class="row between" style="margin-top:16px">
+        ${enviado ? `<div><b>${correctas} de ${qs.length} correctas · ${modo ? "este intento: " + notaIntento : "nota: " + (oficial ? oficial.nota : notaIntento)}</b>${modo && oficial ? `<div class="muted small">La nota oficial sigue siendo ${oficial.nota} (primer intento).</div>` : ""}</div>
+          <button class="btn" data-practica="reintentar" data-dia="${dia}">Practicar de nuevo</button>`
+        : `<span class="muted small">Responde todas las preguntas antes de enviar.</span><button class="btn pri" data-practica="enviar" data-dia="${dia}">Enviar práctica</button>`}
+      </div>
+      ${nOtro == null ? `<div class="muted small" style="margin-top:8px">La nota de ${nombre(otro)} aparece cuando importes su avance.</div>` : ""}
+    </div>`;
+  }
+  function accionPractica(acc, dia) {
+    const qs = DIAS[dia - 1].practica, me = S.me;
+    if (acc === "reintentar") { reintento[dia] = { resp: [], enviado: false }; }
+    if (acc === "enviar") {
+      const resp = qs.map((_, i) => { const r = $(`input[name="pq-${dia}-${i}"]:checked`); return r ? Number(r.value) : null; });
+      if (resp.some(r => r == null)) { toast("Faltan preguntas por responder"); return; }
+      const nota = Math.round(qs.filter((q, i) => resp[i] === q.ok).length / qs.length * 20 * 10) / 10;
+      if (!S[me].practicas[dia]) {
+        S[me].practicas[dia] = { resp, nota, ts: ahora() };
+        delete reintento[dia]; delete borrador[dia];
+        guardar(); toast("Práctica enviada: " + nota + " de 20");
+      } else {
+        reintento[dia] = { resp, enviado: true };
+        toast("Intento de práctica: " + nota + " de 20");
+      }
+    }
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  }
+
   /* ---------- Vista: examenes ---------- */
   function vistaExamenes() {
     const tarjetas = evaluaciones().map(e => {
@@ -352,7 +418,11 @@
               <label class="f">Errores y comentarios</label><textarea data-nota="${e.id}" data-p="${p}" data-campo="comentario" ${ed ? "" : "disabled"} placeholder="${ed ? "Qué te faltó o en qué te equivocaste" : "Lo completa " + nombre(p)}">${esc(g.comentario || "")}</textarea></div>`; }).join("")}
         </div></div>`;
     }).join("");
+    const semanal = [1, 2].map(s => `<tr><td><b>Semana ${s}</b><div class="muted small">${diasPractica(s).map(n => "día " + n).join(", ")}</div></td>
+      ${P.map(p => { const w = notaSemanal(p, s); return `<td><span class="grade ${clsNota(w.prom)}">${w.prom == null ? "–" : w.prom.toFixed(1)}</span><div class="muted small">${diasPractica(s).map(n => notaPractica(p, n) == null ? "–" : notaPractica(p, n)).join(" · ")}</div></td>`; }).join("")}</tr>`).join("");
     return `<div class="page-head"><div><h1>Exámenes y trabajos</h1><p class="muted">Notas de 0 a 20 · Aprobado desde 13, en riesgo 11 a 12, desaprobado menos de 11. Se guarda al salir del campo.</p></div></div>
+      <div class="card"><h3>Nota semanal (prácticas diarias)</h3><div class="muted small">Promedio de las prácticas de cada día de clase. Se califican solas en la Clase del día.</div>
+        <table class="t" style="margin-top:12px"><tr><th>Semana</th>${P.map(p => `<th class="ink${p}">${nombre(p)}</th>`).join("")}</tr>${semanal}</table></div>
       ${tarjetas}
       <div class="card"><h3>Agregar evaluación extra</h3>
         <div class="grid" style="grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:end">
@@ -442,7 +512,7 @@
     let o;
     try { o = JSON.parse(texto); } catch (e) { toast("El archivo no es un JSON válido"); return; }
     if (!o || !o.A || !o.B) { toast("El archivo no parece un avance del aula"); return; }
-    for (const p of ["A", "B"]) for (const f of ["temas", "notas", "bitacora", "crono"]) S[p][f] = combinar(S[p][f], o[p][f]);
+    for (const p of ["A", "B"]) for (const f of ["temas", "notas", "bitacora", "crono", "practicas"]) S[p][f] = combinar(S[p][f], o[p][f]);
     S.extras = combinar(S.extras, o.extras);
     if (o.config && (Number(o.config.ts) || 0) > (Number(S.config.ts) || 0)) S.config = Object.assign({}, S.config, o.config);
     guardar(); render(); toast("Avance importado y combinado");
@@ -479,8 +549,9 @@
       const card = $("#dia-" + dia); card.classList.toggle("open"); $(".day-body", card).classList.toggle("hidden");
       return;
     }
-    if (t.dataset.video) { sel[t.dataset.dia].v = Number(t.dataset.video); render(); return; }
-    if (t.dataset.mat) { sel[t.dataset.dia].m = Number(t.dataset.mat); render(); return; }
+    if (t.dataset.video) { sel[t.dataset.dia].v = Number(t.dataset.video); const y = window.scrollY; render(); if (t.dataset.scroll) { const c = $("#cardVideo"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); } else window.scrollTo(0, y); return; }
+    if (t.dataset.practica) { accionPractica(t.dataset.practica, Number(t.dataset.dia)); return; }
+    if (t.dataset.mat) { sel[t.dataset.dia].m = Number(t.dataset.mat); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
     if (t.dataset.copiar) {
       const txt = DIAS[Number(t.dataset.copiar) - 1].codigo.texto;
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Código copiado"), () => toast("Selecciona el código y cópialo con Ctrl + C"));
@@ -534,6 +605,12 @@
       if (t.dataset.campo === "nota" && val !== "") val = Math.min(Math.max(Number(val), 0), 20);
       S[p].notas[t.dataset.nota] = Object.assign({}, S[p].notas[t.dataset.nota], { [t.dataset.campo]: val, ts: ahora() });
       guardar(); const y = window.scrollY; render(); window.scrollTo(0, y); toast("Guardado");
+      return;
+    }
+    if (t.dataset.pq) {
+      const dia = Number(t.dataset.pq), i = Number(t.dataset.i);
+      const dest = reintento[dia] && !reintento[dia].enviado ? reintento[dia].resp : (borrador[dia] = borrador[dia] || []);
+      dest[i] = Number(t.value);
       return;
     }
     if (t.id === "bDia") { location.hash = "#/bitacora/" + t.value; return; }
