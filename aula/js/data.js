@@ -57,19 +57,20 @@ window.AULA_DATA = (function () {
   };
 
   // bloque: v = video (1 h), p = practica (1 h 30 min), e = ejercicios (30 min)
-  const t = (bloque, titulo, detalle) => ({ bloque, titulo, detalle: detalle || "" });
+  const t = (bloque, titulo, detalle, vid) => ({ bloque, titulo, detalle: detalle || "", vid });
 
   const dias = [
     {
       semana: 1, titulo: "Instalación y Hola Mundo",
       resumen: "Dejar listo el entorno y ejecutar el primer programa en Java.",
       temas: [
-        t("v", "Instalar JDK 17 e IntelliJ IDEA", "Configurar JAVA_HOME. Licencia gratis de IntelliJ con correo UPC."),
-        t("p", "Crear el primer proyecto y ejecutar HolaMundo", "Taller S1, ejercicio 1."),
+        t("v", "Instalar JDK 17 y configurar JAVA_HOME", "Video exacto del tema.", 0),
+        t("v", "Instalar IntelliJ IDEA", "Licencia gratis con correo UPC.", 1),
+        t("p", "Crear el primer proyecto y ejecutar HolaMundo", "Taller S1, ejercicio 1.", 2),
         t("p", "Imprimir con System.out.println y declarar variables", "Probar varios mensajes y valores."),
         t("e", "Dejar instalados PostgreSQL y Postman", "Se usan desde la semana 2."),
       ],
-      videos: [V.instalar, V.javaCompleto],
+      videos: [yt("Instalar JDK 17 y configurar JAVA_HOME y PATH", "Zi3nDD7KNEg"), V.instalar, yt("Tu primer Hola Mundo en IntelliJ IDEA", "WB3K_7yBwa8"), V.javaCompleto],
       material: [M.manual, M.software, M.s1intro, M.s1ta],
       codigo: { archivo: "HolaMundo.java", texto:
 `public class HolaMundo {
@@ -86,12 +87,12 @@ window.AULA_DATA = (function () {
       semana: 1, titulo: "Variables, tipos y operadores",
       resumen: "Guardar datos, operar con ellos y leer valores del teclado.",
       temas: [
-        t("v", "Tipos de datos: int, double, boolean, char y String"),
-        t("v", "Operadores aritméticos, de comparación y lógicos"),
-        t("p", "Leer datos del teclado con Scanner"),
+        t("v", "Tipos de datos: int, double, boolean, char y String", "", 0),
+        t("v", "Operadores aritméticos, de comparación y lógicos", "", 1),
+        t("p", "Leer datos del teclado con Scanner", "", 2),
         t("e", "Ejercicios: calculadora simple, soles a dólares, área de figuras"),
       ],
-      videos: [V.javaPlaylist, V.javaCompleto, busca("Buscar más: variables y Scanner", "java variables tipos de datos scanner español")],
+      videos: [yt("Tipos de datos y variables en Java", "ZJEHc8oQw_0"), yt("Operadores aritméticos, relacionales y lógicos", "fMw1vvk_EyI"), yt("Leer datos desde el teclado con Scanner", "qjfUNeDwTrU"), busca("Buscar más: variables y Scanner", "java variables tipos de datos scanner español")],
       material: [M.linksJava],
       codigo: { archivo: "Calculadora.java", texto:
 `import java.util.Scanner;
@@ -113,12 +114,12 @@ public class Calculadora {
       semana: 1, titulo: "Condicionales",
       resumen: "Tomar decisiones en el programa con if y switch.",
       temas: [
-        t("v", "if, else if y else"),
-        t("v", "switch"),
+        t("v", "if, else if y else", "", 0),
+        t("v", "switch", "", 1),
         t("p", "Programa: nota aprobada o desaprobada (escala 0 a 20)"),
         t("e", "Ejercicios: mayor de tres números y menú de opciones"),
       ],
-      videos: [V.javaPlaylist, busca("Buscar más: if, else y switch", "java if else switch español principiantes")],
+      videos: [yt("Condicionales: if, else y else if", "0PJyBc2BcjQ"), yt("Condicional switch-case", "ZcXajnnsm3I"), yt("Comparar String con equals", "WSQvaPHsm64"), busca("Buscar más: if, else y switch", "java if else switch español principiantes")],
       material: [M.linksJava],
       codigo: { archivo: "Nota.java", texto:
 `import java.util.Scanner;
@@ -143,12 +144,12 @@ public class Nota {
       semana: 1, titulo: "Bucles",
       resumen: "Repetir instrucciones con for, while y do-while.",
       temas: [
-        t("v", "for, while y do-while"),
-        t("v", "break y continue"),
+        t("v", "for, while y do-while", "", 0),
+        t("v", "break y continue", "", 1),
         t("p", "Tabla de multiplicar y suma de 1 a N"),
         t("e", "Ejercicios: adivinar un número y menú que se repite"),
       ],
-      videos: [V.javaPlaylist, busca("Buscar más: bucles en Java", "java bucles for while do while español")],
+      videos: [yt("Ciclos for, while y do-while", "gZq4_4wcPIs"), yt("While, do-while, break y continue", "vYjMMJTVgic"), busca("Buscar más: bucles en Java", "java bucles for while do while español")],
       material: [M.linksJava],
       codigo: { archivo: "Tabla.java", texto:
 `public class Tabla {
@@ -165,12 +166,12 @@ public class Nota {
       semana: 1, titulo: "Arreglos, métodos y String",
       resumen: "Guardar varios datos, ordenar el código en métodos y repasar para el examen.",
       temas: [
-        t("v", "Arreglos: crear, llenar y recorrer"),
-        t("v", "Métodos con parámetros y return"),
-        t("p", "Métodos de String: length, equals, toUpperCase, substring"),
+        t("v", "Arreglos: crear, llenar y recorrer", "", 0),
+        t("v", "Métodos con parámetros y return", "", 1),
+        t("p", "Métodos de String: length, equals, toUpperCase, substring", "", 2),
         t("e", "Repaso general de la semana para el examen"),
       ],
-      videos: [V.javaPlaylist, busca("Buscar más: arreglos y métodos", "java arreglos y metodos español principiantes")],
+      videos: [yt("Arreglos (arrays) en Java", "KZwMRL2q6O8"), yt("Métodos con retorno y parámetros", "8jLYX-5e_cU"), yt("Operaciones con String", "OhFvZXuGeII"), busca("Buscar más: arreglos y métodos", "java arreglos y metodos español principiantes")],
       material: [M.linksJava, M.libros],
       codigo: { archivo: "Promedio.java", texto:
 `public class Promedio {
@@ -217,7 +218,7 @@ public class Nota {
       semana: 2, titulo: "Programación orientada a objetos",
       resumen: "Clases, objetos, encapsulamiento, herencia, polimorfismo e interfaces.",
       temas: [
-        t("v", "Clases, objetos y constructores", "Taller S1, ejercicio 2."),
+        t("v", "Clases, objetos y constructores", "Taller S1, ejercicio 2.", 0),
         t("v", "Encapsulamiento: private, getters y setters", "Taller S1, ejercicio 3."),
         t("p", "Herencia, polimorfismo y clases abstractas", "AutoElectrico y reto Vehiculo del taller S1."),
         t("e", "Interfaces y ArrayList de objetos"),
@@ -315,7 +316,7 @@ spring.jpa.show-sql=true` },
       semana: 2, titulo: "Spring Security y JWT",
       resumen: "Proteger la API con usuario, contraseña, roles y token.",
       temas: [
-        t("v", "Autenticación vs autorización, roles y BCrypt"),
+        t("v", "Autenticación vs autorización, roles y BCrypt", "", 0),
         t("p", "Entidades Users y Roles, UserDetailsService"),
         t("p", "SecurityFilterChain, login que genera JWT y filtro que lo valida"),
         t("e", "Probar login y endpoints protegidos en Postman"),
